@@ -53,7 +53,24 @@ button:hover {background:#d94b50;}
  <div style="font-size:28px">🎄 🦌 🎄</div>
 </main>
 <script>
-function start(){
+function start() {
+  const name = document.getElementById('name').value.trim();
+
+  if (!name) {
+    alert('Scrie numele tău!');
+    return;
+  }
+
+  document.getElementById('participant-name').value = name;
+
+  document.getElementById('message').textContent =
+    'Bine ai venit, ' + name + '! ❤️ Acum apasă EXTRAGERE mai jos.';
+
+  document.getElementById('draw-section').scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+}
  const name=document.getElementById('name').value.trim();
  if(!name){alert('Scrie numele tău!');return;}
  document.getElementById('message').textContent=
@@ -82,7 +99,7 @@ for(let i=0;i<25;i++){
   console.log("Secret Santa Magic este conectată la Supabase!");
 </script>
 
-<section style="margin: 30px auto; max-width: 450px;">
+<section id ="draw-section" style="margin: 40px auto; max-width: 450px; text-align: center;">
   <h2>🎅 Cei 12 participanți</h2>
   <p>Introdu numele tuturor participanților:</p>
 
@@ -138,9 +155,10 @@ for(let i=0;i<25;i++){
   }
 
  localStorage.setItem("santa_event_id", data);
+const shareLink = window.location.origin +
+  window.location.pathname + "?event=" + data;
 
-message.textContent =
-  "Grupul a fost creat cu succes! 🎅 ID: " + data;
+message.textContent = "Grup creat cu succes! 🎅 Link pentru participanți: " + shareLink;
 
 console.log("ID grup:", data);
 }
