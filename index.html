@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Santa Magic 🎅</title>
+<style>
+* { box-sizing:border-box; }
+body {
+ margin:0; min-height:100vh; padding:30px 15px;
+ display:flex; align-items:center; justify-content:center;
+ font-family:Georgia,serif; color:white;
+ background:linear-gradient(145deg,#092c23,#176044,#092c23);
+}
+main {
+ width:100%; max-width:480px; text-align:center;
+ padding:35px 25px; border:2px solid #d9b96b;
+ border-radius:25px; background:#ffffff12;
+ box-shadow:0 15px 50px #0005;
+}
+h1 {color:#f5d98d;font-size:38px;margin:10px 0;}
+.deer {font-size:65px;}
+p {line-height:1.6;}
+input {
+ width:100%;padding:15px;margin:12px 0;
+ border:0;border-radius:12px;font-size:16px;
+}
+button {
+ width:100%;padding:15px;margin-top:12px;
+ border:0;border-radius:12px;background:#bd303b;
+ color:white;font-weight:bold;font-size:16px;cursor:pointer;
+}
+button:hover {background:#d94b50;}
+.gold {color:#f5d98d;}
+.snow {position:fixed;top:-20px;color:white;
+ animation:fall linear infinite;pointer-events:none;}
+@keyframes fall {to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<main>
+ <div class="deer">🦌</div>
+ <div class="gold">✨ THE MAGIC OF CHRISTMAS ✨</div>
+ <h1>Secret Santa</h1>
+ <p>🎄 Un cadou, un zâmbet, o surpriză! 🎁</p>
+ <div style="font-size:35px">🎅 ❄️ 🎄 ❄️ 🎁</div>
+ <p class="gold">REGULA DE AUR</p>
+ <h1>£15.00</h1>
+ <p>Nici mai mult, nici mai puțin! 😂</p>
+ <input id="name" placeholder="Cum te numești?">
+ <button onclick="start()">ÎNCEPE AVENTURA! 🎁</button>
+ <p id="message"></p>
+ <div style="font-size:28px">🎄 🦌 🎄</div>
+</main>
+<script>
+function start(){
+ const name=document.getElementById('name').value.trim();
+ if(!name){alert('Scrie numele tău!');return;}
+ document.getElementById('message').textContent=
+ 'Bine ai venit, '+name+'! ❤️ În curând începe magia!';
+}
+for(let i=0;i<25;i++){
+ const s=document.createElement('span');
+ s.className='snow';s.textContent='❄';
+ s.style.left=Math.random()*100+'%';
+ s.style.animationDuration=(5+Math.random()*8)+'s';
+ s.style.animationDelay=(-Math.random()*10)+'s';
+ document.body.appendChild(s);
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "https://wxkmlwnomkzoaaxepirp.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_TI1Nn6TGajQXC-pxYxNsVw_cPSrVSqY";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("Secret Santa Magic este conectată la Supabase!");
+</script>
+
+<section style="margin: 30px auto; max-width: 450px;">
+  <h2>🎅 Cei 12 participanți</h2>
+  <p>Introdu numele tuturor participanților:</p>
+
+  <div id="name-list"></div>
+
+  <button onclick="saveParticipants()">
+    Salvează participanții 🎁
+  </button>
+
+  <p id="save-message"></p>
+</section>
+
+<script>
+  const list = document.getElementById("name-list");
+
+  for (let i = 1; i <= 12; i++) {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "person" + i;
+    input.placeholder = "Participantul " + i;
+    input.required = true;
+    input.style.display = "block";
+    input.style.margin = "10px auto";
+    input.style.padding = "10px";
+    list.appendChild(input);
+  }
+  async function saveParticipants() {
+  const message = document.getElementById("save-message");
+
+  const names = [];
+
+  for (let i = 1; i <= 12; i++) {
+    const name = document.getElementById("person" + i).value.trim();
+
+    if (!name) {
+      message.textContent = "Completează toate cele 12 nume!";
+      return;
+    }
+
+    names.push(name);
+  }
+
+  message.textContent = "Salvăm participanții...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "create_santa_event",
+    { p_names: names }
+  );
+
+  if (error) {
+    message.textContent = "Eroare: " + error.message;
+    return;
+  }
+
+ localStorage.setItem("santa_event_id", data);
+
+message.textContent =
+  "Grupul a fost creat cu succes! 🎅 ID: " + data;
+
+console.log("ID grup:", data);
+}
+</script>
+<section style="margin: 40px auto; max-width: 450px; text-align: center;">
+  <h2>🎁 Secret Santa – Extragerea</h2>
+
+  <p>Alege numele tău:</p>
+
+  <input
+    type="text"
+    id="participant-name"
+    placeholder="Scrie numele tău"
+    style="padding: 12px; width: 80%;"
+  >
+
+  <br><br>
+
+  <button onclick="drawSanta()">
+    🎁 EXTRAGERE
+  </button>
+
+  <h3 id="draw-result"></h3>
+</section>
+<script>
+async function drawSanta() {
+  const name = document.getElementById("participant-name").value.trim();
+  const result = document.getElementById("draw-result");
+
+  const eventId = new URLSearchParams(window.location.search).get("event")
+    || localStorage.getItem("santa_event_id");
+
+  if (!name) {
+    result.textContent = "Scrie numele tău!";
+    return;
+  }
+
+  if (!eventId) {
+    result.textContent = "Nu am găsit grupul Secret Santa!";
+    return;
+  }
+
+  result.textContent = "Pregătim extragerea... 🎅";
+
+  const { data, error } = await supabaseClient.rpc("draw_santa", {
+    p_event_id: eventId,
+    p_name: name
+  });
+
+  if (error) {
+    result.textContent = "Eroare: " + error.message;
+    return;
+  }
+
+  result.textContent = "🎁 Tu trebuie să cumperi un cadou pentru: " + data;
+}
+</script>
+
+</body>
+</html>
